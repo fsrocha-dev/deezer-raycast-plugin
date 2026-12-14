@@ -4,23 +4,23 @@ import fs from "fs";
 import path from "path";
 
 /**
- * O Deezer para Mac é um app Electron sem dicionário AppleScript. Mas ele tem
- * um menu "Reproduzir" com 9 itens fixos, que lemos e acionamos pelo System Events:
+ * Deezer for Mac is an Electron app with no AppleScript dictionary. It does have
+ * a "Play" menu with 9 fixed items, which we read and trigger through System Events:
  *
- *   1 Tocar/Pausar (o rótulo muda para "Pausar" enquanto toca)
- *   2 Próxima          3 Anterior          4 —
- *   5 Aleatório ▸ [Ligado, Desligado]
- *   6 Repetir   ▸ [Desligado, Todas, Uma]
- *   7 —                8 Aumentar volume   9 Diminuir volume
+ *   1 Play/Pause (the label changes to "Pause" while playing)
+ *   2 Next             3 Previous          4 —
+ *   5 Shuffle ▸ [On, Off]
+ *   6 Repeat  ▸ [Off, All, One]
+ *   7 —                8 Volume up         9 Volume down
  *
- * Os rótulos mudam com o idioma, então o menu é achado pela estrutura, não
- * pelo nome.
+ * The labels change with the app's language, so the menu is found by its
+ * structure, not by its name.
  *
- * Os itens 1-3 só obedecem a um clique de mouse (o Deezer descarta acionamentos
- * por Acessibilidade). Para eles usamos o utilitário assets/deezer-ctl (código
- * em helper/deezer-ctl.swift): ele liga por ~200 ms o depurador do processo
- * principal do Deezer, aciona o item como clique de mouse e desliga o depurador.
- * Nada aparece na tela.
+ * Items 1-3 only respond to a mouse click (Deezer drops Accessibility presses).
+ * For those we use the assets/deezer-ctl helper (source in
+ * helper/deezer-ctl.swift): it briefly turns on the debugger of Deezer's main
+ * process, presses the item as a mouse click and turns the debugger off.
+ * Nothing shows on screen.
  */
 
 export const DEEZER_BUNDLE_ID = "com.deezer.deezer-desktop";
@@ -44,7 +44,7 @@ on run argv
 		set playItem to menu item 1 of m
 		set shuffleMenu to menu 1 of menu item 5 of m
 		set repeatMenu to menu 1 of menu item 6 of m
-		-- O menu e o item 1 usam o mesmo texto ("Reproduzir") quando está pausado.
+		-- The menu and item 1 share the same label ("Play") while paused.
 		set isPlaying to ((name of playItem) is not menuTitle)
 
 		if cmd is "status" or cmd is "diagnose" then
@@ -71,7 +71,7 @@ on run argv
 			return my joinList(out, linefeed)
 		end if
 
-		-- Tocar/Pausar, Próxima e Anterior ficam com o deezer-ctl (veja o topo).
+		-- Play/Pause, Next and Previous are handled by deezer-ctl (see the top of the file).
 		if cmd is "volumeup" or cmd is "volumedown" then
 			if cmd is "volumeup" then
 				set volumeItem to menu item 8 of m
@@ -116,8 +116,8 @@ on run argv
 	return "ok"
 end run
 
--- Hoje o menu fica na posição 5 (Apple, Deezer, Edit, View, Play...): tenta ela
--- primeiro e só varre o resto se o Deezer mudar a ordem.
+-- Today the menu sits at position 5 (Apple, Deezer, Edit, View, Play...): try it
+-- first and only scan the rest if Deezer changes the order.
 on findPlayMenu(p)
 	if my isPlayMenu(p, 5) then return 5
 	tell application "System Events"
@@ -204,7 +204,7 @@ on joinList(theList, delim)
 end joinList
 `;
 
-/** Ações feitas pelo menu do app (AppleScript). */
+/** Actions performed through the app's menu (AppleScript). */
 export type DeezerAction =
   | "status"
   | "diagnose"
@@ -226,7 +226,7 @@ export interface Track {
 }
 
 export interface DeezerStatus {
-  /** false quando não há usuário logado: o Deezer desabilita o menu inteiro. */
+  /** false when nobody is logged in: Deezer disables the whole menu. */
   enabled: boolean;
   playing: boolean;
   canNext: boolean;
@@ -238,7 +238,7 @@ export interface DeezerStatus {
   track?: Track;
 }
 
-/** Ações feitas pelo depurador do Deezer (assets/deezer-ctl). */
+/** Actions performed through Deezer's debugger (assets/deezer-ctl). */
 export type PlayerAction = "playpause" | "next" | "previous";
 
 export type DeezerErrorCode =
@@ -268,7 +268,7 @@ const ERROR_MESSAGES: Record<DeezerErrorCode, string> = {
   UNKNOWN: "Couldn't talk to Deezer",
 };
 
-/** Códigos de saída do helper/deezer-ctl.swift. */
+/** Exit codes of helper/deezer-ctl.swift. */
 const CTL_EXIT_CODES: Record<number, DeezerErrorCode> = {
   10: "NOT_RUNNING",
   13: "MENU_NOT_FOUND",
@@ -331,13 +331,13 @@ function ctlHelperPath(): string {
   try {
     fs.accessSync(helper, fs.constants.X_OK);
   } catch {
-    // Algumas cópias da pasta assets perdem a permissão de execução.
+    // Some copies of the assets folder lose the executable bit.
     fs.chmodSync(helper, 0o755);
   }
   return helper;
 }
 
-/** Tocar/Pausar, Próxima ou Anterior, sem nada aparecer na tela. */
+/** Play/Pause, Next or Previous, without anything showing on screen. */
 export function runPlayer(action: PlayerAction): Promise<void> {
   return new Promise((resolve, reject) => {
     let helper: string;
@@ -370,16 +370,16 @@ export function parseFields(output: string): Record<string, string> {
 
 const REPEAT_BY_INDEX: Record<string, RepeatMode | undefined> = { "1": "off", "2": "all", "3": "one" };
 
-/** "título - artista": o artista vem depois do último " - " (títulos como "Song - Remastered" continuam inteiros). */
+/** "title - artist": the artist comes after the last " - " (titles like "Song - Remastered" stay whole). */
 function splitTrack(text: string): Track {
   const split = text.lastIndexOf(" - ");
   return split > 0 ? { title: text.slice(0, split), artist: text.slice(split + 3) } : { title: text };
 }
 
 /**
- * A janela do Deezer se chama "título - artista - Deezer" quando há uma faixa
- * carregada. O tooltip da bandeja ("título - artista") fica como reserva, caso
- * o macOS passe a expô-lo.
+ * Deezer's window is titled "title - artist - Deezer" when a track is loaded.
+ * The tray icon tooltip ("title - artist") is kept as a fallback, in case
+ * macOS starts exposing it.
  */
 export function parseTrack(tooltip: string, windowTitles: string): Track | undefined {
   for (const raw of windowTitles.split(" || ")) {
@@ -430,7 +430,7 @@ const SETTINGS_URLS: Partial<Record<DeezerErrorCode, string>> = {
   NO_AUTOMATION: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation",
 };
 
-/** Abre o painel de Ajustes certo quando falta permissão. Retorna false se não for o caso. */
+/** Opens the right System Settings pane when a permission is missing. Returns false otherwise. */
 export async function openSettingsFor(error: DeezerError): Promise<boolean> {
   const url = SETTINGS_URLS[error.code];
   if (!url) return false;
