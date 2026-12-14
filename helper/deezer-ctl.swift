@@ -1,31 +1,31 @@
 // deezer-ctl <playpause|next|previous>
 //
-// Aciona Tocar/Pausar, Próxima ou Anterior no Deezer sem nada aparecer na tela.
+// Triggers Play/Pause, Next or Previous in Deezer without anything showing on screen.
 //
-// O Deezer ignora cliques de Acessibilidade nesses três itens do menu Play: o
-// handler deles só roda quando o evento não veio de um atalho, e o Electron marca
-// todo clique que não é de mouse como atalho. Então este utilitário:
-//   1. manda SIGUSR1 para o processo principal do Deezer, que liga o depurador
-//      do Node em 127.0.0.1:9229 (o Deezer permite isso: fuse NodeCliInspect);
-//   2. avalia, numa única chamada, um trecho que acha o item pelo atalho
-//      (Space, Shift+Right, Shift+Left) e o aciona como clique de mouse;
-//   3. no mesmo trecho, agenda o desligamento do depurador para 400 ms depois.
+// Deezer ignores Accessibility presses on those three Play menu items: their
+// handler only runs when the event didn't come from a shortcut, and Electron flags
+// every click that isn't a mouse click as a shortcut. So this helper:
+//   1. sends SIGUSR1 to Deezer's main process, which starts the Node debugger on
+//      127.0.0.1:9229 (Deezer allows this: the NodeCliInspect fuse);
+//   2. evaluates, in a single call, a snippet that finds the item by its shortcut
+//      (Space, Shift+Right, Shift+Left) and triggers it as a mouse click;
+//   3. in the same snippet, schedules the debugger shutdown for 400 ms later.
 //
-// Dois cuidados, os dois aprendidos com o Deezer fechando:
-//   - Qualquer erro não capturado no processo principal encerra o Deezer (o
-//     Sentry/Raven dele chama process.exit(1)), então todo o trecho avaliado fica
-//     dentro de try/catch.
-//   - Desligar o depurador enquanto ainda há uma conexão aberta pode derrubar o
-//     Deezer (SIGSEGV na thread do depurador durante o inspector.close()). Por
-//     isso o desligamento espera o utilitário já ter se desconectado, as
-//     execuções são uma de cada vez (trava em arquivo), a porta é verificada
-//     pela tabela de sockets do Deezer em vez de por conexão, e a próxima
-//     execução espera a porta fechar antes de mandar um novo sinal.
+// Two safeguards, both learned from Deezer quitting:
+//   - Any uncaught exception in the main process makes Deezer exit (its
+//     Sentry/Raven handler calls process.exit(1)), so the whole evaluated snippet
+//     is wrapped in try/catch.
+//   - Shutting the debugger down while a connection is still open can crash
+//     Deezer (SIGSEGV on the debugger thread during inspector.close()). That's
+//     why the shutdown waits until this helper has disconnected, runs are
+//     serialized (lock file), the port is checked through Deezer's socket table
+//     instead of by connecting, and the next run waits for the port to close
+//     before sending a new signal.
 //
-// Códigos de saída: 0 ok, 2 uso, 10 Deezer fechado, 13 item não achado,
-// 14 item desativado, 15 falha ao acionar, 16 porta ocupada por outro processo,
-// 17 o depurador não abriu, 18 outra execução travada.
-// Com DEEZER_CTL_DEBUG=1, mostra o que está fazendo em stderr.
+// Exit codes: 0 ok, 2 usage, 10 Deezer not running, 13 item not found,
+// 14 item disabled, 15 trigger failed, 16 port taken by another process,
+// 17 the debugger didn't start, 18 another run holds the lock.
+// With DEEZER_CTL_DEBUG=1, it describes what it's doing on stderr.
 
 import AppKit
 import Darwin
@@ -47,15 +47,15 @@ func fail(_ code: Int32, _ message: String) -> Never {
 }
 
 #if TESTING
-// Só no build de teste: "ping" abre e fecha o depurador sem tocar no menu, e
-// TARGET_PID aponta para outro processo (ex.: o binário do Deezer rodando como Node).
+// Test build only: "ping" starts and stops the debugger without touching the menu,
+// and TARGET_PID points at another process (e.g. Deezer's binary running as Node).
 let actions = ["ping": "", "playpause": "^space$", "next": "^shift\\+right$", "previous": "^shift\\+left$"]
 #else
 let actions = ["playpause": "^space$", "next": "^shift\\+right$", "previous": "^shift\\+left$"]
 #endif
 
 guard CommandLine.arguments.count == 2, let pattern = actions[CommandLine.arguments[1]] else {
-    FileHandle.standardError.write("uso: deezer-ctl <playpause|next|previous>\n".data(using: .utf8)!)
+    FileHandle.standardError.write("usage: deezer-ctl <playpause|next|previous>\n".data(using: .utf8)!)
     exit(2)
 }
 let action = CommandLine.arguments[1]
@@ -69,21 +69,21 @@ func deezerPid() -> pid_t? {
 
 guard let pid = deezerPid() else { fail(10, "deezer-not-running") }
 
-// MARK: Uma execução por vez
+// MARK: One run at a time
 
 let lockPath = (NSTemporaryDirectory() as NSString).appendingPathComponent("deezer-ctl.lock")
 let lockFD = open(lockPath, O_CREAT | O_RDWR, 0o600)
 if lockFD >= 0 {
     var locked = false
-    for _ in 0..<120 {  // até 6 s
+    for _ in 0..<120 {  // up to 6 s
         if flock(lockFD, LOCK_EX | LOCK_NB) == 0 { locked = true; break }
         usleep(50_000)
     }
     if !locked { fail(18, "busy") }
-    // A trava é liberada sozinha quando o processo termina.
+    // The lock is released automatically when the process exits.
 }
 
-// MARK: Porta do depurador, vista pela tabela de sockets do Deezer (sem conectar)
+// MARK: Debugger port, seen through Deezer's socket table (without connecting)
 
 func deezerIsListening() -> Bool {
     let size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
@@ -113,7 +113,7 @@ func waitUntil(_ timeoutMs: Int, _ condition: () -> Bool) -> Bool {
     return condition()
 }
 
-// MARK: HTTP e WebSocket
+// MARK: HTTP and WebSocket
 
 let session: URLSession = {
     let config = URLSessionConfiguration.ephemeral
@@ -139,16 +139,16 @@ func debuggerURL() -> URL? {
     return result
 }
 
-// Uma execução anterior ainda desligando o depurador: espera fechar.
+// A previous run is still shutting the debugger down: wait for it to close.
 if deezerIsListening() {
-    log("depurador ainda aberto, esperando fechar")
+    log("debugger still open, waiting for it to close")
     _ = waitUntil(1_500) { !deezerIsListening() }
 }
 
 if deezerIsListening() {
-    // Sobrou aberto (ex.: uma execução morreu no meio). Reaproveita: o trecho
-    // confere o pid e agenda o desligamento.
-    log("reaproveitando depurador já aberto")
+    // Left open (e.g. a run died halfway). Reuse it: the snippet checks the
+    // pid and schedules the shutdown.
+    log("reusing the debugger that is already open")
 } else {
     log("SIGUSR1 -> \(pid)")
     guard kill(pid, SIGUSR1) == 0 else { fail(17, "signal-failed") }
@@ -156,7 +156,7 @@ if deezerIsListening() {
 }
 
 guard let wsURL = debuggerURL() else { fail(16, "no-debugger-on-port") }
-log("conectando em \(wsURL)")
+log("connecting to \(wsURL)")
 
 let patternJSON = String(data: try! JSONSerialization.data(withJSONObject: pattern, options: .fragmentsAllowed), encoding: .utf8)!
 let expression = """
@@ -226,7 +226,7 @@ socket.send(.string(body)) { error in
 receiveReply()
 
 let waited = replied.wait(timeout: .now() + 3)
-// Desconecta já: o depurador só desliga depois, sem nenhuma conexão aberta.
+// Disconnect now: the debugger shuts down later, with no connection open.
 socket.cancel(with: .normalClosure, reason: nil)
 session.invalidateAndCancel()
 usleep(30_000)
