@@ -10,9 +10,6 @@ there.
 Everything happens in the background: Deezer doesn't come to the front, the cursor doesn't
 move and no menu flashes on screen.
 
-The extension's interface (command names, HUD and error messages) is in Brazilian Portuguese.
-This README gives the English meaning next to each one.
-
 > Independent project, not affiliated with Deezer or Raycast.
 
 ## Contents
@@ -96,18 +93,18 @@ Settings pane.
 
 | Command | Mode | What it does | Feedback (HUD) |
 | --- | --- | --- | --- |
-| Tocar/Pausar (Play/Pause) | no view | Toggles playback. If Deezer is closed, opens it (it doesn't start playing by itself). | `▶︎ Tocando` (playing) / `⏸ Pausado` (paused) / `Abrindo o Deezer…` (opening Deezer) |
-| Tocar (Play) | no view | Only plays. Opens Deezer if it's closed. | `▶︎ Tocando` or `▶︎ Já está tocando` (already playing) |
-| Pausar (Pause) | no view | Only pauses. | `⏸ Pausado` or `⏸ Já está pausado` (already paused) |
-| Próxima Faixa (Next Track) | no view | Skips ahead and waits up to 3 s for the new track. | `⏭ title — artist` |
-| Faixa Anterior (Previous Track) | no view | Goes back and waits up to 3 s for the new track. | `⏮ title — artist` |
-| Aumentar Volume (Volume Up) | no view | Raises Deezer's volume (not the system volume). | `🔊 Volume +` |
-| Diminuir Volume (Volume Down) | no view | Lowers Deezer's volume. | `🔉 Volume −` |
-| Alternar Aleatório (Toggle Shuffle) | no view | Turns shuffle on or off. | `🔀 Aleatório ligado` (on) / `➡️ Aleatório desligado` (off) |
-| Alternar Repetição (Cycle Repeat) | no view | Off → all → one → off. | `🔁 Repetir: todas` (repeat: all) |
-| Faixa Atual (Current Track) | no view | Shows what's playing. | `▶︎ title — artist`, `Faça login no Deezer` (log in to Deezer) or `Nada carregado no Deezer` (nothing loaded) |
-| Player na Barra de Menus (Menu Bar Player) | menu bar | ▶︎/⏸ icon with the track name, refreshed every 10 s. The menu has the track, play/pause, next, previous, shuffle, a repeat submenu (✓ on the current mode), volume and "Open Deezer". | — |
-| Diagnóstico do Deezer (Deezer Diagnostics) | view | Shows the fields read from Deezer and the raw output, with a copy action. Useful when opening an issue. | — |
+| Play/Pause | no view | Toggles playback. If Deezer is closed, opens it (it doesn't start playing by itself). | `▶︎ Playing` / `⏸ Paused` / `Opening Deezer…` |
+| Play | no view | Only plays. Opens Deezer if it's closed. | `▶︎ Playing` or `▶︎ Already playing` |
+| Pause | no view | Only pauses. | `⏸ Paused` or `⏸ Already paused` |
+| Next Track | no view | Skips ahead and waits up to 3 s for the new track. | `⏭ title — artist` |
+| Previous Track | no view | Goes back and waits up to 3 s for the new track. | `⏮ title — artist` |
+| Volume Up | no view | Raises Deezer's volume (not the system volume). | `🔊 Volume +` |
+| Volume Down | no view | Lowers Deezer's volume. | `🔉 Volume −` |
+| Toggle Shuffle | no view | Turns shuffle on or off. | `🔀 Shuffle on` / `➡️ Shuffle off` |
+| Cycle Repeat | no view | Off → All → One → Off. | `🔁 Repeat: All` |
+| Current Track | no view | Shows what's playing. | `▶︎ title — artist`, `Log in to Deezer` or `Nothing loaded in Deezer` |
+| Menu Bar Player | menu bar | ▶︎/⏸ icon with the track name, refreshed every 10 s. The menu has the track, Play/Pause, Next, Previous, Shuffle, a Repeat submenu (✓ on the current mode), Volume Up/Down and Open Deezer. | — |
+| Deezer Diagnostics | view | Shows the fields read from Deezer and the raw output, with a Copy Diagnostics action. Useful when opening an issue. | — |
 
 The no-view commands work well with keyboard shortcuts, if your launcher lets you set them.
 
@@ -117,15 +114,15 @@ Extension-wide (apply to every command):
 
 | Preference | Default | Effect |
 | --- | --- | --- |
-| Passos de volume (Volume steps) | 1 | How many Deezer volume steps each Volume Up/Down moves (1, 2, 3 or 5). |
-| Mostrar a faixa ao pular (Announce track when skipping) | on | After next/previous, shows the new track's name. When off, shows only "Próxima faixa"/"Faixa anterior" (next/previous track) without waiting. |
+| Volume Steps | 1 | How many Deezer volume steps each Volume Up/Down moves (1, 2, 3 or 5). |
+| Announce track when skipping | on | After Next/Previous, shows the new track's name. When off, shows only "Next track"/"Previous track" without waiting. |
 
 Menu Bar Player:
 
 | Preference | Default | Effect |
 | --- | --- | --- |
-| Mostrar o nome da faixa na barra (Show track name in the menu bar) | on | When off, shows only the icon. |
-| Tamanho máximo do título (Maximum title length) | 30 | Characters before truncating with an ellipsis. |
+| Show track name in the menu bar | on | When off, shows only the icon. |
+| Maximum Title Length | 30 | Characters before truncating with an ellipsis. |
 
 ## How it works
 
@@ -290,19 +287,19 @@ previous will then show an error, and everything else keeps working.
 
 ## Error messages
 
-| Message (as shown) | Meaning | Cause | What to do |
-| --- | --- | --- | --- |
-| O Deezer não está aberto | Deezer is not running | The app isn't running. | Open Deezer. Play/Pause and Play open it for you. |
-| Ative o Tinycast em Ajustes › Privacidade e Segurança › Acessibilidade | Enable Tinycast in Settings › Privacy & Security › Accessibility | The Accessibility permission is missing. | Turn Tinycast on in that pane (the extension opens it). |
-| Permita o Tinycast controlar o System Events em Ajustes › Privacidade e Segurança › Automação | Allow Tinycast to control System Events in Settings › Privacy & Security › Automation | The Automation permission is missing. | Turn on "Tinycast → System Events" in that pane. |
-| Não achei o menu Reproduzir do Deezer (o app mudou?) | Couldn't find Deezer's Play menu (did the app change?) | A Deezer update changed the Play menu's layout. | Run **Diagnóstico do Deezer** and open an issue with its output. |
-| Ação indisponível agora no Deezer | Action unavailable in Deezer right now | The item is disabled: nothing loaded, no next track, or not logged in. | Play something in Deezer, or log in. |
-| Outro programa está usando a porta 9229, feche-o e tente de novo | Another program is using port 9229, close it and try again | Another process is listening on 9229, such as Node running with `--inspect`. | Close that program. The rest of the extension keeps working. |
-| O Deezer não ligou o modo de controle, tente de novo | Deezer didn't turn on control mode, try again | The debugger didn't start within 3 s, or a Deezer update disabled it. | Try again. If it keeps failing, check the exit code with `DEEZER_CTL_DEBUG=1`. |
-| O Deezer não respondeu ao comando, tente de novo | Deezer didn't respond to the command, try again | The debugger started, but no reply came back. | Try again. |
-| Utilitário deezer-ctl não encontrado (reinstale a extensão) | deezer-ctl helper not found (reinstall the extension) | `assets/deezer-ctl` is missing from the installed copy. | Run `npm run build` and reinstall. |
-| O Deezer demorou demais para responder | Deezer took too long to respond | `osascript` took over 10 s, `deezer-ctl` took over 8 s, or the lock was held for over 6 s. | Try again. Deezer may be frozen. |
-| Não consegui falar com o Deezer | Couldn't talk to Deezer | Unexpected error. | Run **Diagnóstico do Deezer**. |
+| Message | Cause | What to do |
+| --- | --- | --- |
+| Deezer is not running | The app isn't running. | Open Deezer. Play/Pause and Play open it for you. |
+| Enable Tinycast in System Settings › Privacy & Security › Accessibility | The Accessibility permission is missing. | Turn Tinycast on in that pane (the extension opens it). |
+| Allow Tinycast to control System Events in System Settings › Privacy & Security › Automation | The Automation permission is missing. | Turn on "Tinycast → System Events" in that pane. |
+| Couldn't find Deezer's Play menu (did the app change?) | A Deezer update changed the Play menu's layout. | Run **Deezer Diagnostics** and open an issue with its output. |
+| Action unavailable in Deezer right now | The item is disabled: nothing loaded, no next track, or not logged in. | Play something in Deezer, or log in. |
+| Another program is using port 9229, close it and try again | Another process is listening on 9229, such as Node running with `--inspect`. | Close that program. The rest of the extension keeps working. |
+| Deezer didn't turn on control mode, try again | The debugger didn't start within 3 s, or a Deezer update disabled it. | Try again. If it keeps failing, check the exit code with `DEEZER_CTL_DEBUG=1`. |
+| Deezer didn't respond to the command, try again | The debugger started, but no reply came back. | Try again. |
+| deezer-ctl helper not found (reinstall the extension) | `assets/deezer-ctl` is missing from the installed copy. | Run `npm run build` and reinstall. |
+| Deezer took too long to respond | `osascript` took over 10 s, `deezer-ctl` took over 8 s, or the lock was held for over 6 s. | Try again. Deezer may be frozen. |
+| Couldn't talk to Deezer | Unexpected error. | Run **Deezer Diagnostics**. |
 
 ## Development
 
@@ -369,7 +366,7 @@ test before changing how the debugger is started or stopped.
 
 ### Debugging
 
-- **Diagnóstico do Deezer** (Deezer Diagnostics) shows everything the AppleScript reads:
+- **Deezer Diagnostics** shows everything the AppleScript reads:
   labels, items, shuffle and repeat marks, the icon tooltip and window titles.
 - `DEEZER_CTL_DEBUG=1 ./assets/deezer-ctl <playpause|next|previous>` shows each step of the
   helper.
@@ -382,7 +379,7 @@ test before changing how the debugger is started or stopped.
 - If another program is using port 9229, play/pause/skip won't work until it closes. Deezer
   doesn't allow changing that port unless it's launched with a special flag.
 - A Deezer update may turn off the built-in debugger. If that happens, those three commands
-  will fail with "O Deezer não ligou o modo de controle" (Deezer didn't turn on control mode).
+  will fail with "Deezer didn't turn on control mode".
 - Volume only moves in steps. There's no seek forward/back, liking a track or copying a link.
 - With Deezer's window closed (only the menu bar icon), the track name may not show up.
 - After toggling shuffle, Deezer itself sometimes clears the "Repeat" mark.
