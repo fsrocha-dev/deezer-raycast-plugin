@@ -1,55 +1,59 @@
 # Deezer Controls
 
-Extensão no formato Raycast para controlar o app **Deezer** do Mac: tocar/pausar, próxima e
-anterior, volume, aleatório, repetir e o que está tocando, além de um player na barra de menus.
+A Raycast-format extension to control the **Deezer** desktop app on macOS: play/pause, next
+and previous track, volume, shuffle, repeat and what's playing, plus a menu bar player.
 
-Foi feita e testada no Tinycast, um launcher para macOS que roda extensões do Raycast. Usa só
-a API pública do Raycast, então deve funcionar no Raycast também, mas não foi testada lá.
+It was built and tested on Tinycast, a macOS launcher that runs Raycast extensions. It only
+uses the public Raycast API, so it should also work on Raycast, but it hasn't been tested
+there.
 
-Tudo acontece em segundo plano: o Deezer não vem para a frente, o cursor não se mexe e nenhum
-menu pisca na tela.
+Everything happens in the background: Deezer doesn't come to the front, the cursor doesn't
+move and no menu flashes on screen.
 
-> Projeto independente, sem ligação com a Deezer nem com o Raycast.
+The extension's interface (command names, HUD and error messages) is in Brazilian Portuguese.
+This README gives the English meaning next to each one.
 
-## Sumário
+> Independent project, not affiliated with Deezer or Raycast.
 
-- [Recursos](#recursos)
-- [Requisitos](#requisitos)
-- [Instalação](#instalação)
-- [Permissões](#permissões)
-- [Comandos](#comandos)
-- [Preferências](#preferências)
-- [Como funciona](#como-funciona)
-- [Segurança](#segurança)
-- [Mensagens de erro](#mensagens-de-erro)
-- [Desenvolvimento](#desenvolvimento)
-- [Limitações](#limitações)
-- [Créditos](#créditos)
+## Contents
 
-## Recursos
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Permissions](#permissions)
+- [Commands](#commands)
+- [Preferences](#preferences)
+- [How it works](#how-it-works)
+- [Security](#security)
+- [Error messages](#error-messages)
+- [Development](#development)
+- [Limitations](#limitations)
+- [Credits](#credits)
 
-- Tocar/pausar (alternar ou forçar um dos estados), próxima e anterior.
-- Volume do Deezer para cima e para baixo, em passos configuráveis.
-- Aleatório liga/desliga e repetir (desligado → todas → uma).
-- Faixa atual em um HUD ("título — artista").
-- Player na barra de menus com a faixa atual e todos os controles.
-- Tela de diagnóstico que mostra o que a extensão enxerga no Deezer.
-- Independe do idioma do Deezer: os menus são achados pela estrutura e pelos atalhos, não
-  pelo texto.
-- Mensagens em português, com o que fazer em cada erro (abre o painel certo dos Ajustes
-  quando falta permissão).
+## Features
 
-## Requisitos
+- Play/pause (toggle, or force one state), next and previous track.
+- Deezer's own volume up and down, in configurable steps.
+- Shuffle on/off and repeat (off → all → one).
+- Current track in a HUD ("title — artist").
+- Menu bar player with the current track and every control.
+- Diagnose view that shows what the extension sees in Deezer.
+- Works with Deezer in any language: menus are found by structure and keyboard shortcuts,
+  never by their text.
+- Every error says what to do, and opens the right System Settings pane when a permission is
+  missing.
 
-| Item | Versão testada | Observação |
+## Requirements
+
+| Item | Tested version | Notes |
 | --- | --- | --- |
-| macOS | 27.2 (Apple Silicon) | O utilitário `assets/deezer-ctl` incluído é arm64. Em Mac Intel, recompile (veja [Desenvolvimento](#desenvolvimento)). |
-| Deezer para Mac | 8.0.10 (Electron 38.4.0) | O app oficial, `com.deezer.deezer-desktop`. |
-| Tinycast | 0.19.1 | Ou o Raycast (não testado). |
-| Node.js + npm | Node 24 | Só para compilar a extensão. |
-| Command Line Tools da Apple | — | Só para recompilar o utilitário em Swift. |
+| macOS | 27.2 (Apple Silicon) | The bundled `assets/deezer-ctl` helper is arm64. On Intel Macs, rebuild it (see [Development](#development)). |
+| Deezer for Mac | 8.0.10 (Electron 38.4.0) | The official app, `com.deezer.deezer-desktop`. |
+| Tinycast | 0.19.1 | Or Raycast (untested). |
+| Node.js + npm | Node 24 | Only to build the extension. |
+| Apple Command Line Tools | — | Only to rebuild the Swift helper. |
 
-## Instalação
+## Installation
 
 ```bash
 git clone git@github.com:fsrocha-dev/deezer-raycast-plugin.git
@@ -58,91 +62,92 @@ npm install
 npm run build
 ```
 
-O `npm run build` (que roda `ray build -e dist`) grava o pacote pronto em
+`npm run build` runs `ray build -e dist`, which writes the ready-to-use package to
 `~/.config/raycast/extensions/deezer-controls`.
 
-No **Tinycast**, há dois caminhos:
+In **Tinycast** there are two ways to install it:
 
-- **Import from Raycast**: importa o que está em `~/.config/raycast/extensions`, inclusive
-  esta extensão.
-- **Install Extension**: aponte para a pasta do projeto. O Tinycast roda `npm install` e
-  `ray build` sozinho.
+- **Import from Raycast** imports what's in `~/.config/raycast/extensions`, including this
+  extension.
+- **Install Extension** points at the project folder. Tinycast runs `npm install` and
+  `ray build` itself.
 
-Para atualizar depois de mudar o código, rode `npm run build` de novo e reimporte (ou
-reinstale) no Tinycast.
+To update after changing the code, run `npm run build` again and re-import (or reinstall)
+it in Tinycast.
 
-No **Raycast**, `npm run dev` (`ray develop`) carrega a extensão em modo de desenvolvimento.
+In **Raycast**, `npm run dev` (`ray develop`) loads the extension in development mode.
 
-## Permissões
+## Permissions
 
-Em **Ajustes do Sistema › Privacidade e Segurança**:
+In **System Settings › Privacy & Security**:
 
-| Painel | O que ligar | Para quê |
+| Pane | What to enable | Why |
 | --- | --- | --- |
-| Acessibilidade | **Tinycast** (ou Raycast) | Ler e acionar o menu do Deezer. O "System Events" não aparece nessa lista e não precisa aparecer. |
-| Automação | **Tinycast → System Events** | O macOS pergunta na primeira execução. Deixe ligado. |
+| Accessibility | **Tinycast** (or Raycast) | To read and press items in Deezer's menu. "System Events" doesn't show up in this list, and it doesn't need to. |
+| Automation | **Tinycast → System Events** | macOS asks on the first run. Leave it on. |
 
-Tocar/pausar, próxima e anterior não pedem permissão nenhuma: usam o utilitário
-`deezer-ctl` (veja [Como funciona](#como-funciona)).
+Play/pause, next and previous need no permission at all: they use the `deezer-ctl` helper
+(see [How it works](#how-it-works)).
 
-Quando falta uma permissão, a extensão mostra o aviso e abre o painel certo dos Ajustes.
+When a permission is missing, the extension shows a warning and opens the right System
+Settings pane.
 
-## Comandos
+## Commands
 
-| Comando | Tipo | O que faz | Resposta (HUD) |
+| Command | Mode | What it does | Feedback (HUD) |
 | --- | --- | --- | --- |
-| Tocar/Pausar | sem tela | Alterna. Se o Deezer estiver fechado, abre o app (não começa a tocar sozinho). | `▶︎ Tocando` / `⏸ Pausado` / `Abrindo o Deezer…` |
-| Tocar | sem tela | Só toca. Abre o Deezer se estiver fechado. | `▶︎ Tocando` ou `▶︎ Já está tocando` |
-| Pausar | sem tela | Só pausa. | `⏸ Pausado` ou `⏸ Já está pausado` |
-| Próxima Faixa | sem tela | Pula e espera até 3 s pela faixa nova. | `⏭ título — artista` |
-| Faixa Anterior | sem tela | Volta e espera até 3 s pela faixa nova. | `⏮ título — artista` |
-| Aumentar Volume | sem tela | Sobe o volume do Deezer (não o do Mac). | `🔊 Volume +` |
-| Diminuir Volume | sem tela | Desce o volume do Deezer. | `🔉 Volume −` |
-| Alternar Aleatório | sem tela | Liga/desliga o aleatório. | `🔀 Aleatório ligado` / `➡️ Aleatório desligado` |
-| Alternar Repetição | sem tela | Desligado → todas → uma → desligado. | `🔁 Repetir: todas` |
-| Faixa Atual | sem tela | Mostra o que está tocando. | `▶︎ título — artista`, `Faça login no Deezer` ou `Nada carregado no Deezer` |
-| Player na Barra de Menus | barra de menus | Ícone ▶︎/⏸ com o nome da faixa, atualizado a cada 10 s. O menu tem a faixa, tocar/pausar, próxima, anterior, aleatório, submenu de repetir (com ✓ no modo atual), volume e "Abrir o Deezer". | — |
-| Diagnóstico do Deezer | tela | Mostra os campos lidos do Deezer e a saída bruta, com ação para copiar. Útil para abrir um issue. | — |
+| Tocar/Pausar (Play/Pause) | no view | Toggles playback. If Deezer is closed, opens it (it doesn't start playing by itself). | `▶︎ Tocando` (playing) / `⏸ Pausado` (paused) / `Abrindo o Deezer…` (opening Deezer) |
+| Tocar (Play) | no view | Only plays. Opens Deezer if it's closed. | `▶︎ Tocando` or `▶︎ Já está tocando` (already playing) |
+| Pausar (Pause) | no view | Only pauses. | `⏸ Pausado` or `⏸ Já está pausado` (already paused) |
+| Próxima Faixa (Next Track) | no view | Skips ahead and waits up to 3 s for the new track. | `⏭ title — artist` |
+| Faixa Anterior (Previous Track) | no view | Goes back and waits up to 3 s for the new track. | `⏮ title — artist` |
+| Aumentar Volume (Volume Up) | no view | Raises Deezer's volume (not the system volume). | `🔊 Volume +` |
+| Diminuir Volume (Volume Down) | no view | Lowers Deezer's volume. | `🔉 Volume −` |
+| Alternar Aleatório (Toggle Shuffle) | no view | Turns shuffle on or off. | `🔀 Aleatório ligado` (on) / `➡️ Aleatório desligado` (off) |
+| Alternar Repetição (Cycle Repeat) | no view | Off → all → one → off. | `🔁 Repetir: todas` (repeat: all) |
+| Faixa Atual (Current Track) | no view | Shows what's playing. | `▶︎ title — artist`, `Faça login no Deezer` (log in to Deezer) or `Nada carregado no Deezer` (nothing loaded) |
+| Player na Barra de Menus (Menu Bar Player) | menu bar | ▶︎/⏸ icon with the track name, refreshed every 10 s. The menu has the track, play/pause, next, previous, shuffle, a repeat submenu (✓ on the current mode), volume and "Open Deezer". | — |
+| Diagnóstico do Deezer (Deezer Diagnostics) | view | Shows the fields read from Deezer and the raw output, with a copy action. Useful when opening an issue. | — |
 
-Os comandos sem tela combinam com atalhos de teclado, se o seu launcher permitir configurá-los.
+The no-view commands work well with keyboard shortcuts, if your launcher lets you set them.
 
-## Preferências
+## Preferences
 
-Da extensão (valem para todos os comandos):
+Extension-wide (apply to every command):
 
-| Preferência | Padrão | Efeito |
+| Preference | Default | Effect |
 | --- | --- | --- |
-| Passos de volume | 1 | Quantos passos do Deezer cada "Aumentar/Diminuir Volume" anda (1, 2, 3 ou 5). |
-| Mostrar a faixa ao pular | ligado | Depois de próxima/anterior, mostra o nome da nova faixa. Desligado, mostra só "Próxima faixa"/"Faixa anterior", sem esperar. |
+| Passos de volume (Volume steps) | 1 | How many Deezer volume steps each Volume Up/Down moves (1, 2, 3 or 5). |
+| Mostrar a faixa ao pular (Announce track when skipping) | on | After next/previous, shows the new track's name. When off, shows only "Próxima faixa"/"Faixa anterior" (next/previous track) without waiting. |
 
-Do Player na Barra de Menus:
+Menu Bar Player:
 
-| Preferência | Padrão | Efeito |
+| Preference | Default | Effect |
 | --- | --- | --- |
-| Mostrar o nome da faixa na barra | ligado | Desligado, mostra só o ícone. |
-| Tamanho máximo do título | 30 | Caracteres antes de cortar com reticências. |
+| Mostrar o nome da faixa na barra (Show track name in the menu bar) | on | When off, shows only the icon. |
+| Tamanho máximo do título (Maximum title length) | 30 | Characters before truncating with an ellipsis. |
 
-## Como funciona
+## How it works
 
-O Deezer para Mac é um app Electron sem dicionário AppleScript, ou seja, não dá para mandar
-"play" para ele como no Spotify ou no Música. A extensão usa dois caminhos:
+Deezer for Mac is an Electron app without an AppleScript dictionary, so you can't just send it
+"play" as you can with Spotify or Music. The extension takes two paths:
 
 ```
-Comando no Tinycast
+Command in Tinycast
   └─ src/deezer.ts
-       ├─ osascript + System Events ──► menu "Play" do Deezer
-       │     estado, volume, aleatório, repetir, faixa atual
-       └─ assets/deezer-ctl ──► depurador do processo principal do Deezer
-             tocar/pausar, próxima, anterior
+       ├─ osascript + System Events ──► Deezer's "Play" menu
+       │     state, volume, shuffle, repeat, current track
+       └─ assets/deezer-ctl ──► debugger of Deezer's main process
+             play/pause, next, previous
 ```
 
-### 1. O menu "Play" do Deezer (System Events)
+### 1. Deezer's "Play" menu (System Events)
 
-A barra de menus do Deezer tem um menu "Play" ("Reproduzir" em português) com 9 itens fixos:
+Deezer's menu bar has a "Play" menu ("Reproduzir" in Portuguese) with 9 fixed items:
 
-| # | Item | Atalho |
+| # | Item | Shortcut |
 | --- | --- | --- |
-| 1 | Play/Pause (o rótulo vira "Pause" enquanto toca) | Espaço |
+| 1 | Play/Pause (the label becomes "Pause" while playing) | Space |
 | 2 | Next | ⇧→ |
 | 3 | Previous | ⇧← |
 | 4 | — | |
@@ -152,33 +157,35 @@ A barra de menus do Deezer tem um menu "Play" ("Reproduzir" em português) com 9
 | 8 | Volume up | ⌘↑ |
 | 9 | Volume down | ⌘↓ |
 
-Um AppleScript embutido em `src/deezer.ts` roda via `osascript`, com o Deezer em segundo plano:
+An AppleScript embedded in `src/deezer.ts` runs through `osascript` while Deezer stays in the
+background:
 
-- **Acha o menu pela estrutura**: tenta a posição 5 da barra (Apple, Deezer, Edit, View,
-  Play…) e, se não bater, varre as outras procurando um menu de 9 itens cujos itens 5 e 6
-  tenham submenus de 2 e 3 opções. Por isso funciona em qualquer idioma.
-- **Lê o estado**:
-  - tocando: o rótulo do item 1 é diferente do título do menu (pausado, os dois dizem
+- **Finds the menu by structure**: it tries position 5 of the menu bar first (Apple, Deezer,
+  Edit, View, Play…). If that doesn't match, it scans the others for a 9-item menu whose items
+  5 and 6 have submenus of 2 and 3 entries. That's why it works in any language.
+- **Reads the state**:
+  - playing: item 1's label differs from the menu title (when paused, both read
     "Play"/"Reproduzir");
-  - aleatório e repetir: qual item do submenu tem a marca ✓ (atributo `AXMenuItemMarkChar`);
-  - itens habilitados: sem usuário logado, o Deezer desabilita o menu inteiro;
-  - faixa atual: o título da janela, no formato `título - artista - Deezer`. O texto é
-    dividido no último " - ", então títulos com hífen continuam certos. Se não houver
-    janela, tenta o tooltip do ícone do Deezer na barra de menus.
-- **Aciona** volume, aleatório e repetir clicando nos itens via Acessibilidade.
+  - shuffle and repeat: which submenu entry has the ✓ mark (the `AXMenuItemMarkChar`
+    attribute);
+  - enabled items: with nobody logged in, Deezer disables the whole menu;
+  - current track: the window title, formatted `title - artist - Deezer`. It's split on the
+    last " - ", so titles containing hyphens still parse correctly. With no window, it falls
+    back to the tooltip of Deezer's menu bar icon.
+- **Triggers** volume, shuffle and repeat by pressing the items through Accessibility.
 
-A saída do script é uma lista `chave=valor` (`playing=true`, `shuffle=1`, `windows=…`),
-que `parseStatus` transforma em `DeezerStatus`. Os códigos de erro do AppleScript (1000
-Deezer fechado, 1001 menu não achado, 1002 item desabilitado, −1743 sem Automação, −1719
-sem Acessibilidade) viram as mensagens da seção [Mensagens de erro](#mensagens-de-erro).
+The script outputs `key=value` lines (`playing=true`, `shuffle=1`, `windows=…`), which
+`parseStatus` turns into a `DeezerStatus`. AppleScript error codes (1000 Deezer closed, 1001
+menu not found, 1002 item disabled, −1743 no Automation permission, −1719 no Accessibility
+permission) become the messages listed in [Error messages](#error-messages).
 
-O Deezer leva até ~3 s para atualizar o rótulo de tocar/pausar depois de uma mudança.
-Por isso o HUD de tocar/pausar se baseia no estado de antes do comando, e o player da
-barra de menus espera um pouco antes de se atualizar.
+Deezer takes up to ~3 s to update the play/pause label after a change. That's why the
+play/pause HUD is based on the state read before the command, and why the menu bar player
+waits a moment before refreshing.
 
-### 2. Por que tocar/pausar/pular precisam de outro caminho
+### 2. Why play/pause/skip need another path
 
-O Deezer embrulha o handler desses três itens assim:
+Deezer wraps the handlers of those three items like this:
 
 ```js
 function noAcceleratorTrigger(fn) {
@@ -186,116 +193,118 @@ function noAcceleratorTrigger(fn) {
 }
 ```
 
-O Electron marca como `triggeredByAccelerator` todo acionamento que não é um clique de
-mouse de verdade, então um clique por Acessibilidade chega como "atalho" e é descartado. O
-item parece ter sido clicado, mas nada acontece. Aleatório, repetir e volume não têm esse
-embrulho, por isso funcionam pelo caminho 1.
+Electron flags every activation that isn't a real mouse click as `triggeredByAccelerator`, so
+an Accessibility press arrives as a "shortcut" and gets dropped. The item looks clicked, but
+nothing happens. Shuffle, repeat and volume aren't wrapped, which is why path 1 works for
+them.
 
-Antes da solução atual, foram tentados e descartados:
+These were tried and discarded before the current solution:
 
-| Tentativa | Resultado |
+| Attempt | Result |
 | --- | --- |
-| Clique por Acessibilidade (System Events / `AXPress`) | Descartado pelo `noAcceleratorTrigger`. |
-| Teclas de mídia (⏯ ⏭ ⏮) simuladas | O Deezer não reage e a tecla pode ir para outro app. |
-| Atalho de teclado (Espaço) com o Deezer na frente | Não funciona e rouba o foco. |
-| Eventos de mouse falsos enviados ao processo | Ignorados. |
-| Clique de mouse real no menu do ícone do Deezer | Funciona, mas o cursor anda e o menu pisca. Descartado por ser visível. |
+| Accessibility press (System Events / `AXPress`) | Dropped by `noAcceleratorTrigger`. |
+| Simulated media keys (⏯ ⏭ ⏮) | Deezer doesn't react, and the key may reach another app. |
+| Keyboard shortcut (Space) with Deezer in front | Doesn't work, and it steals focus. |
+| Fake mouse events sent to the process | Ignored. |
+| Real mouse click on Deezer's menu bar icon menu | Works, but the cursor moves and the menu flashes. Discarded for being visible. |
 
-### 3. O utilitário `deezer-ctl`
+### 3. The `deezer-ctl` helper
 
-O Deezer vem com o depurador do Node habilitado no processo principal (fuse do Electron
-`NodeCliInspect`). Mandar `SIGUSR1` a esse processo liga o depurador em `127.0.0.1:9229`.
-Por ele, a extensão aciona o item do menu como se fosse um clique de mouse, com
-`item.click({ triggeredByAccelerator: false })`. Nada no Deezer é instalado ou alterado.
+Deezer ships with the Node debugger enabled in its main process (the `NodeCliInspect`
+Electron fuse). Sending `SIGUSR1` to that process starts the debugger on `127.0.0.1:9229`.
+Through it, the extension presses the menu item as if it were a mouse click, with
+`item.click({ triggeredByAccelerator: false })`. Nothing in Deezer is installed or modified.
 
-`helper/deezer-ctl.swift` (compilado em `assets/deezer-ctl`) faz, a cada comando:
+`helper/deezer-ctl.swift` (compiled to `assets/deezer-ctl`) does this on every command:
 
-1. **Uma execução por vez**: pega uma trava em `$TMPDIR/deezer-ctl.lock` (espera até 6 s).
-2. **Confere a porta sem conectar nela**: lê a tabela de sockets do processo do Deezer
-   (`proc_pidinfo`/`proc_pidfdinfo`). Se o depurador de uma execução anterior ainda está
-   desligando, espera ele fechar (até 1,5 s).
-3. **Liga o depurador**: `kill(pid, SIGUSR1)` e espera o Deezer abrir a porta 9229 (até 3 s).
-4. **Descobre o endereço da sessão**: `GET http://127.0.0.1:9229/json/list` com
-   `Connection: close`, que devolve o `webSocketDebuggerUrl`.
-5. **Executa o comando**: abre o WebSocket e manda um único `Runtime.evaluate` com um
-   trecho que:
-   - confere `process.pid`: se o processo do outro lado não for o Deezer, não faz nada;
-   - percorre `Menu.getApplicationMenu()` e acha o item pelo atalho (`Space`,
-     `Shift+Right`, `Shift+Left`), nunca pelo texto;
-   - verifica se o item está habilitado e chama `item.click({ triggeredByAccelerator: false })`;
-   - fica inteiro dentro de `try/catch` e agenda `inspector.close()` para 400 ms depois.
-6. **Desconecta na hora**: fecha o WebSocket e a sessão HTTP. Quando o depurador desliga,
-   400 ms depois, não há mais nenhuma conexão aberta.
+1. **One run at a time**: takes a lock on `$TMPDIR/deezer-ctl.lock` (waits up to 6 s).
+2. **Checks the port without connecting to it**: reads the socket table of Deezer's process
+   (`proc_pidinfo`/`proc_pidfdinfo`). If the debugger from a previous run is still shutting
+   down, it waits for it to close (up to 1.5 s).
+3. **Starts the debugger**: `kill(pid, SIGUSR1)`, then waits for Deezer to open port 9229 (up
+   to 3 s).
+4. **Finds the session address**: `GET http://127.0.0.1:9229/json/list` with
+   `Connection: close`, which returns the `webSocketDebuggerUrl`.
+5. **Runs the command**: opens the WebSocket and sends a single `Runtime.evaluate` with a
+   snippet that:
+   - checks `process.pid`, and does nothing if the process on the other end isn't Deezer;
+   - walks `Menu.getApplicationMenu()` and finds the item by its accelerator (`Space`,
+     `Shift+Right`, `Shift+Left`), never by its text;
+   - checks that the item is enabled, then calls
+     `item.click({ triggeredByAccelerator: false })`;
+   - is wrapped entirely in `try/catch`, and schedules `inspector.close()` 400 ms later.
+6. **Disconnects right away**: closes the WebSocket and the HTTP session. When the debugger
+   shuts down 400 ms later, there's no connection left open.
 
-Cada comando leva por volta de 100 ms, e a porta fica aberta por cerca de meio segundo.
+Each command takes about 100 ms, and the port stays open for about half a second.
 
-Códigos de saída do `deezer-ctl` (a extensão os converte em mensagens):
+`deezer-ctl` exit codes (the extension turns them into messages):
 
-| Código | Significado |
+| Code | Meaning |
 | --- | --- |
-| 0 | Ok. Imprime `{"ok":true,"clicked":"Next"}`. |
-| 2 | Uso errado (ação desconhecida). |
-| 10 | Deezer fechado. |
-| 13 | Item ou menu não achado. |
-| 14 | Item desabilitado (ex.: nada na fila). |
-| 15 | O Deezer não respondeu ou a resposta veio inesperada. |
-| 16 | Outro processo está na porta 9229. |
-| 17 | O depurador não abriu. |
-| 18 | Outra execução segurou a trava por mais de 6 s. |
+| 0 | OK. Prints `{"ok":true,"clicked":"Next"}`. |
+| 2 | Wrong usage (unknown action). |
+| 10 | Deezer is not running. |
+| 13 | Item or menu not found. |
+| 14 | Item disabled (e.g. nothing in the queue). |
+| 15 | Deezer didn't reply, or the reply was unexpected. |
+| 16 | Another process is on port 9229. |
+| 17 | The debugger didn't start. |
+| 18 | Another run held the lock for more than 6 s. |
 
-Com `DEEZER_CTL_DEBUG=1`, o utilitário descreve cada passo em stderr:
+With `DEEZER_CTL_DEBUG=1`, the helper describes each step on stderr:
 
 ```bash
 DEEZER_CTL_DEBUG=1 ./assets/deezer-ctl next
 ```
 
-## Segurança
+## Security
 
-Enquanto o depurador está ligado (cerca de 0,5 s por comando), qualquer programa do seu
-Mac poderia se conectar a ele e rodar código dentro do Deezer, onde sua conta está logada.
-Ele só aceita conexões do próprio Mac (`127.0.0.1`) e fecha sozinho logo depois. No resto do
-tempo, a porta fica fechada.
+While the debugger is on (about 0.5 s per command), any program on your Mac could connect to
+it and run code inside Deezer, where your account is logged in. It only accepts connections
+from your own Mac (`127.0.0.1`) and shuts down by itself right after. The rest of the time,
+the port is closed.
 
-Durante o desenvolvimento, dois problemas fizeram o Deezer fechar. Os cuidados abaixo
-existem por causa deles:
+During development, two problems made Deezer quit. The safeguards below exist because of
+them:
 
-- **Qualquer erro não capturado no processo principal encerra o Deezer.** O Sentry (Raven)
-  do Deezer chama `process.exit(1)` nesses casos. Por isso todo o código avaliado fica dentro
-  de `try/catch`, e o callback que desliga o depurador usa uma referência guardada antes
-  (o `require` do console do depurador não existe mais quando um `setTimeout` roda).
-- **Desligar o depurador com uma conexão ainda aberta pode derrubar o Deezer.** O crash
-  (SIGSEGV) acontece na thread do depurador enquanto a thread principal espera por ela
-  dentro do `inspector.close()`. Por isso:
-  - o desligamento só acontece 400 ms depois, quando o `deezer-ctl` já se desconectou;
-  - as execuções são uma de cada vez, para um comando não conectar enquanto o anterior
-    desliga;
-  - a porta é verificada pela tabela de sockets, sem abrir conexões extras nela;
-  - o pedido HTTP usa `Connection: close`, para não deixar conexão pendurada.
+- **Any uncaught exception in the main process makes Deezer exit.** Deezer's Sentry (Raven)
+  handler calls `process.exit(1)` in that case. That's why all evaluated code is wrapped in
+  `try/catch`, and why the callback that shuts the debugger down uses a reference taken
+  beforehand (the debugger console's `require` no longer exists when a `setTimeout` fires).
+- **Shutting the debugger down while a connection is still open can crash Deezer.** The crash
+  (SIGSEGV) happens on the debugger thread while the main thread waits for it inside
+  `inspector.close()`. Because of this:
+  - the shutdown happens only 400 ms later, after `deezer-ctl` has disconnected;
+  - runs are serialized, so one command never connects while the previous one is shutting
+    down;
+  - the port is checked through the socket table, without opening extra connections to it;
+  - the HTTP request uses `Connection: close`, so no connection is left hanging.
 
-Com essas medidas, a versão atual passou por mais de 200 execuções em um processo de teste
-isolado, incluindo rajadas de comandos simultâneos, e por 42 execuções no Deezer real, sem
-nenhum crash.
+With these safeguards, the current version went through more than 200 runs against an
+isolated test process, including bursts of simultaneous commands, and 42 runs against the
+real Deezer app, with no crashes.
 
-Se preferir não usar o depurador, apague `assets/deezer-ctl`. Tocar/pausar, próxima e
-anterior passam a mostrar um erro, e o resto continua funcionando.
+If you'd rather not use the debugger, delete `assets/deezer-ctl`. Play/pause, next and
+previous will then show an error, and everything else keeps working.
 
-## Mensagens de erro
+## Error messages
 
-| Mensagem | Causa | O que fazer |
-| --- | --- | --- |
-| O Deezer não está aberto | O app não está rodando. | Abra o Deezer. Tocar/Pausar e Tocar já abrem o app. |
-| Ative o Tinycast em Ajustes › Privacidade e Segurança › Acessibilidade | Falta a permissão de Acessibilidade. | Ligue o Tinycast nesse painel (a extensão o abre). |
-| Permita o Tinycast controlar o System Events em Ajustes › Privacidade e Segurança › Automação | Falta a permissão de Automação. | Ligue "Tinycast → System Events" nesse painel. |
-| Não achei o menu Reproduzir do Deezer (o app mudou?) | O menu Play mudou de formato numa atualização do Deezer. | Rode **Diagnóstico do Deezer** e abra um issue com a saída. |
-| Ação indisponível agora no Deezer | O item está desabilitado: nada carregado, sem próxima faixa ou sem login. | Toque algo no Deezer ou faça login. |
-| Outro programa está usando a porta 9229, feche-o e tente de novo | Outro processo está escutando na 9229, como um Node com `--inspect`. | Feche esse programa. O resto da extensão continua funcionando. |
-| O Deezer não ligou o modo de controle, tente de novo | O depurador não abriu em 3 s, ou uma atualização do Deezer o desabilitou. | Tente de novo. Se persistir, veja o código de saída com `DEEZER_CTL_DEBUG=1`. |
-| O Deezer não respondeu ao comando, tente de novo | O depurador abriu, mas a resposta não veio. | Tente de novo. |
-| Utilitário deezer-ctl não encontrado (reinstale a extensão) | Falta `assets/deezer-ctl` na cópia instalada. | Rode `npm run build` e reinstale. |
-| O Deezer demorou demais para responder | `osascript` passou de 10 s, o `deezer-ctl` passou de 8 s, ou a trava ficou presa por mais de 6 s. | Tente de novo. O Deezer pode estar travado. |
-| Não consegui falar com o Deezer | Erro inesperado. | Rode **Diagnóstico do Deezer**. |
+| Message (as shown) | Meaning | Cause | What to do |
+| --- | --- | --- | --- |
+| O Deezer não está aberto | Deezer is not running | The app isn't running. | Open Deezer. Play/Pause and Play open it for you. |
+| Ative o Tinycast em Ajustes › Privacidade e Segurança › Acessibilidade | Enable Tinycast in Settings › Privacy & Security › Accessibility | The Accessibility permission is missing. | Turn Tinycast on in that pane (the extension opens it). |
+| Permita o Tinycast controlar o System Events em Ajustes › Privacidade e Segurança › Automação | Allow Tinycast to control System Events in Settings › Privacy & Security › Automation | The Automation permission is missing. | Turn on "Tinycast → System Events" in that pane. |
+| Não achei o menu Reproduzir do Deezer (o app mudou?) | Couldn't find Deezer's Play menu (did the app change?) | A Deezer update changed the Play menu's layout. | Run **Diagnóstico do Deezer** and open an issue with its output. |
+| Ação indisponível agora no Deezer | Action unavailable in Deezer right now | The item is disabled: nothing loaded, no next track, or not logged in. | Play something in Deezer, or log in. |
+| Outro programa está usando a porta 9229, feche-o e tente de novo | Another program is using port 9229, close it and try again | Another process is listening on 9229, such as Node running with `--inspect`. | Close that program. The rest of the extension keeps working. |
+| O Deezer não ligou o modo de controle, tente de novo | Deezer didn't turn on control mode, try again | The debugger didn't start within 3 s, or a Deezer update disabled it. | Try again. If it keeps failing, check the exit code with `DEEZER_CTL_DEBUG=1`. |
+| O Deezer não respondeu ao comando, tente de novo | Deezer didn't respond to the command, try again | The debugger started, but no reply came back. | Try again. |
+| Utilitário deezer-ctl não encontrado (reinstale a extensão) | deezer-ctl helper not found (reinstall the extension) | `assets/deezer-ctl` is missing from the installed copy. | Run `npm run build` and reinstall. |
+| O Deezer demorou demais para responder | Deezer took too long to respond | `osascript` took over 10 s, `deezer-ctl` took over 8 s, or the lock was held for over 6 s. | Try again. Deezer may be frozen. |
+| Não consegui falar com o Deezer | Couldn't talk to Deezer | Unexpected error. | Run **Diagnóstico do Deezer**. |
 
-## Desenvolvimento
+## Development
 
 ### Scripts
 
@@ -303,12 +312,12 @@ anterior passam a mostrar um erro, e o resto continua funcionando.
 npm install
 npm run typecheck      # tsc --noEmit
 npm run build          # ray build -e dist → ~/.config/raycast/extensions/deezer-controls
-npm run build:helper   # recompila assets/deezer-ctl
+npm run build:helper   # rebuilds assets/deezer-ctl
 npm run dev            # ray develop (Raycast)
 ```
 
-`npm run build:helper` precisa do `swiftc`. Se o Xcode estiver instalado sem a licença
-aceita, chame o compilador das Command Line Tools direto:
+`npm run build:helper` needs `swiftc`. If Xcode is installed but its license hasn't been
+accepted, call the Command Line Tools compiler directly:
 
 ```bash
 /Library/Developer/CommandLineTools/usr/bin/swiftc -O \
@@ -317,69 +326,69 @@ aceita, chame o compilador das Command Line Tools direto:
   -o assets/deezer-ctl helper/deezer-ctl.swift
 ```
 
-Para Mac Intel, troque o alvo por `x86_64-apple-macos13`.
+For Intel Macs, change the target to `x86_64-apple-macos13`.
 
-### Estrutura
+### Project structure
 
 ```
 ├── assets/
-│   ├── deezer-ctl          # utilitário compilado (arm64)
-│   └── icon.png            # ícone da extensão
+│   ├── deezer-ctl          # compiled helper (arm64)
+│   └── icon.png            # extension icon
 ├── helper/
-│   └── deezer-ctl.swift    # código do utilitário
+│   └── deezer-ctl.swift    # helper source
 ├── src/
-│   ├── deezer.ts           # motor: AppleScript, deezer-ctl, parsing e erros
-│   ├── feedback.ts         # HUDs, tratamento de erro e lógica de tocar/pular
+│   ├── deezer.ts           # engine: AppleScript, deezer-ctl, parsing and errors
+│   ├── feedback.ts         # HUDs, error handling and play/skip logic
 │   ├── play-pause.ts, play.ts, pause.ts
 │   ├── next-track.ts, previous-track.ts
 │   ├── volume-up.ts, volume-down.ts
 │   ├── toggle-shuffle.ts, cycle-repeat.ts
 │   ├── current-track.ts
-│   ├── menu-bar-player.tsx # player na barra de menus
-│   └── diagnose.tsx        # tela de diagnóstico
-├── package.json            # manifesto: comandos e preferências
+│   ├── menu-bar-player.tsx # menu bar player
+│   └── diagnose.tsx        # diagnose view
+├── package.json            # manifest: commands and preferences
 └── tsconfig.json
 ```
 
-### Testar o depurador sem tocar no Deezer aberto
+### Testing the debugger without touching your running Deezer
 
-Compilado com `-D TESTING`, o `deezer-ctl` ganha a ação `ping` (abre e fecha o depurador sem
-mexer no menu) e aceita a variável `TARGET_PID`. O próprio binário do Deezer roda como Node
-puro (fuse `RunAsNode`), com o mesmo Electron e o mesmo Node do app, o que serve de alvo
-isolado e sem interface:
+When compiled with `-D TESTING`, `deezer-ctl` gains a `ping` action (starts and stops the
+debugger without touching the menu) and accepts a `TARGET_PID` variable. Deezer's own binary
+can run as plain Node (the `RunAsNode` fuse), with the same Electron and Node versions as the
+app, which makes an isolated target with no UI:
 
 ```bash
 swiftc -O -D TESTING -o /tmp/deezer-ctl-test helper/deezer-ctl.swift
-echo 'setInterval(() => {}, 1000)' > /tmp/alvo.js
-ELECTRON_RUN_AS_NODE=1 /Applications/Deezer.app/Contents/MacOS/Deezer /tmp/alvo.js &
+echo 'setInterval(() => {}, 1000)' > /tmp/target.js
+ELECTRON_RUN_AS_NODE=1 /Applications/Deezer.app/Contents/MacOS/Deezer /tmp/target.js &
 TARGET_PID=$! /tmp/deezer-ctl-test ping
 ```
 
-Repetir o `ping` em loop e conferir se o processo alvo continua vivo é um bom teste de
-estabilidade antes de mudar a lógica de abrir e fechar o depurador.
+Running `ping` in a loop and checking that the target process stays alive is a good stability
+test before changing how the debugger is started or stopped.
 
-### Depurar
+### Debugging
 
-- **Diagnóstico do Deezer** mostra tudo o que o AppleScript lê: rótulos, itens, marcas de
-  aleatório e repetir, tooltip do ícone e títulos das janelas.
-- `DEEZER_CTL_DEBUG=1 ./assets/deezer-ctl <playpause|next|previous>` mostra cada passo do
-  utilitário.
-- O log do Deezer fica em `~/Library/Logs/Deezer/main.log`, e os crashes em
+- **Diagnóstico do Deezer** (Deezer Diagnostics) shows everything the AppleScript reads:
+  labels, items, shuffle and repeat marks, the icon tooltip and window titles.
+- `DEEZER_CTL_DEBUG=1 ./assets/deezer-ctl <playpause|next|previous>` shows each step of the
+  helper.
+- Deezer's log is at `~/Library/Logs/Deezer/main.log`, and its crash dumps are in
   `~/Library/Application Support/Deezer/Crashpad/completed`.
 
-## Limitações
+## Limitations
 
-- O Deezer leva até ~3 s para mostrar o novo estado (tocando/pausado) no menu.
-- Se outro programa estiver usando a porta 9229, tocar/pausar/pular não funcionam até ele
-  fechar. O Deezer não deixa trocar essa porta sem ser aberto com um parâmetro especial.
-- Uma atualização do Deezer pode desligar o depurador embutido. Nesse caso, esses três
-  comandos passam a falhar com "O Deezer não ligou o modo de controle".
-- O volume só anda em passos. Não há avançar/voltar X segundos, curtir faixa nem copiar link.
-- Com a janela do Deezer fechada (só o ícone na barra), o nome da faixa pode não aparecer.
-- Depois de mexer no aleatório, o próprio Deezer às vezes tira a marca de "Repetir".
-- `assets/deezer-ctl` foi compilado para Apple Silicon (arm64).
+- Deezer takes up to ~3 s to show the new state (playing/paused) in its menu.
+- If another program is using port 9229, play/pause/skip won't work until it closes. Deezer
+  doesn't allow changing that port unless it's launched with a special flag.
+- A Deezer update may turn off the built-in debugger. If that happens, those three commands
+  will fail with "O Deezer não ligou o modo de controle" (Deezer didn't turn on control mode).
+- Volume only moves in steps. There's no seek forward/back, liking a track or copying a link.
+- With Deezer's window closed (only the menu bar icon), the track name may not show up.
+- After toggling shuffle, Deezer itself sometimes clears the "Repeat" mark.
+- `assets/deezer-ctl` is compiled for Apple Silicon (arm64).
 
-## Créditos
+## Credits
 
-Inspirada na extensão [Spotify Controls](https://github.com/raycast/extensions/tree/main/extensions/spotify-controls)
-do Raycast.
+Inspired by Raycast's [Spotify Controls](https://github.com/raycast/extensions/tree/main/extensions/spotify-controls)
+extension.
