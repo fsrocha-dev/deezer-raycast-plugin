@@ -34,7 +34,7 @@ export async function showFailure(error: unknown, options: { openIfClosed?: bool
   await showHUD(`⚠️ ${failure.message}`);
 }
 
-/** Roda uma ação do menu do Deezer e mostra um HUD com o resultado. */
+/** Runs a Deezer menu action and shows a HUD with the result. */
 export async function perform(
   action: DeezerAction,
   describe: (fields: Record<string, string>) => string,
@@ -49,8 +49,8 @@ export async function perform(
 }
 
 /**
- * Tocar/Pausar. O Deezer leva alguns segundos para refletir o novo estado no
- * menu, então o HUD diz o que vai acontecer a partir do estado de antes.
+ * Play/Pause. Deezer takes a few seconds to show the new state in its menu,
+ * so the HUD reports what will happen based on the state read beforehand.
  */
 export async function setPlayback(mode: "toggle" | "play" | "pause") {
   try {
@@ -67,7 +67,7 @@ export async function setPlayback(mode: "toggle" | "play" | "pause") {
   }
 }
 
-/** Próxima/Anterior: pula e mostra a nova faixa assim que o título da janela mudar. */
+/** Next/Previous: skips and shows the new track as soon as the window title changes. */
 export async function skip(action: "next" | "previous") {
   const icon = action === "next" ? "⏭" : "⏮";
   const fallback = action === "next" ? "Next track" : "Previous track";
