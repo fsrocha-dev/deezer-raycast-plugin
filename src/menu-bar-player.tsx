@@ -74,13 +74,13 @@ export default function MenuBarPlayer() {
         <ErrorSection error={error} />
       ) : status && !status.enabled ? (
         <MenuBarExtra.Section>
-          <MenuBarExtra.Item title="Faça login no Deezer" icon={Icon.Person} onAction={openDeezer} />
+          <MenuBarExtra.Item title="Log in to Deezer" icon={Icon.Person} onAction={openDeezer} />
         </MenuBarExtra.Section>
       ) : status ? (
         <>
-          <MenuBarExtra.Section title={status.playing ? "Tocando agora" : "Pausado"}>
+          <MenuBarExtra.Section title={status.playing ? "Now Playing" : "Paused"}>
             <MenuBarExtra.Item
-              title={status.track?.title ?? "Nada carregado"}
+              title={status.track?.title ?? "Nothing Loaded"}
               subtitle={status.track?.artist}
               icon={Icon.Music}
               onAction={openDeezer}
@@ -88,29 +88,29 @@ export default function MenuBarPlayer() {
           </MenuBarExtra.Section>
           <MenuBarExtra.Section>
             <MenuBarExtra.Item
-              title={status.playing ? "Pausar" : "Tocar"}
+              title={status.playing ? "Pause" : "Play"}
               icon={status.playing ? Icon.Pause : Icon.Play}
               onAction={run("playpause")}
             />
             <MenuBarExtra.Item
-              title="Próxima"
+              title="Next"
               icon={Icon.Forward}
               onAction={status.canNext ? run("next") : undefined}
             />
             <MenuBarExtra.Item
-              title="Anterior"
+              title="Previous"
               icon={Icon.Rewind}
               onAction={status.canPrev ? run("previous") : undefined}
             />
           </MenuBarExtra.Section>
           <MenuBarExtra.Section>
             <MenuBarExtra.Item
-              title={status.shuffle ? "Aleatório: ligado" : "Aleatório: desligado"}
+              title={status.shuffle ? "Shuffle: On" : "Shuffle: Off"}
               icon={Icon.Shuffle}
               onAction={status.canShuffle ? run("shuffle") : undefined}
             />
             <MenuBarExtra.Submenu
-              title={`Repetir: ${status.repeat ? REPEAT_LABELS[status.repeat] : "?"}`}
+              title={`Repeat: ${status.repeat ? REPEAT_LABELS[status.repeat] : "?"}`}
               icon={Icon.Repeat}
             >
               {(["off", "all", "one"] as RepeatMode[]).map((mode) => (
@@ -123,15 +123,15 @@ export default function MenuBarPlayer() {
             </MenuBarExtra.Submenu>
           </MenuBarExtra.Section>
           <MenuBarExtra.Section>
-            <MenuBarExtra.Item title="Aumentar volume" icon={Icon.SpeakerUp} onAction={run("volumeup", volumeSteps())} />
+            <MenuBarExtra.Item title="Volume Up" icon={Icon.SpeakerUp} onAction={run("volumeup", volumeSteps())} />
             <MenuBarExtra.Item
-              title="Diminuir volume"
+              title="Volume Down"
               icon={Icon.SpeakerDown}
               onAction={run("volumedown", volumeSteps())}
             />
           </MenuBarExtra.Section>
           <MenuBarExtra.Section>
-            <MenuBarExtra.Item title="Abrir o Deezer" icon={Icon.AppWindow} onAction={openDeezer} />
+            <MenuBarExtra.Item title="Open Deezer" icon={Icon.AppWindow} onAction={openDeezer} />
           </MenuBarExtra.Section>
         </>
       ) : null}
@@ -144,10 +144,10 @@ function ErrorSection({ error }: { error: DeezerError }) {
     <MenuBarExtra.Section>
       <MenuBarExtra.Item title={error.message} icon={Icon.Warning} />
       {error.code === "NOT_RUNNING" && (
-        <MenuBarExtra.Item title="Abrir o Deezer" icon={Icon.AppWindow} onAction={openDeezer} />
+        <MenuBarExtra.Item title="Open Deezer" icon={Icon.AppWindow} onAction={openDeezer} />
       )}
       {(error.code === "NO_ACCESSIBILITY" || error.code === "NO_AUTOMATION") && (
-        <MenuBarExtra.Item title="Abrir Ajustes do Sistema" icon={Icon.Gear} onAction={() => openSettingsFor(error)} />
+        <MenuBarExtra.Item title="Open System Settings" icon={Icon.Gear} onAction={() => openSettingsFor(error)} />
       )}
     </MenuBarExtra.Section>
   );
