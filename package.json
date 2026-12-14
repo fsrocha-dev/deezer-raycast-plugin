@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "deezer-controls",
   "title": "Deezer Controls",
-  "description": "Controle o app Deezer do Mac: tocar/pausar, próxima e anterior, volume, aleatório, repetir e o que está tocando.",
+  "description": "Control the Deezer app on macOS: play/pause, next and previous track, volume, shuffle, repeat and what's playing.",
   "icon": "icon.png",
   "author": "frankrocha",
   "categories": [
@@ -15,35 +15,35 @@
   "preferences": [
     {
       "name": "volumeSteps",
-      "title": "Passos de volume",
-      "description": "Quantas vezes o comando de volume aciona \"Aumentar/Diminuir volume\" do Deezer.",
+      "title": "Volume Steps",
+      "description": "How many times each volume command presses Deezer's Volume Up/Down.",
       "type": "dropdown",
       "required": false,
       "default": "1",
       "data": [
         {
-          "title": "1 passo",
+          "title": "1 step",
           "value": "1"
         },
         {
-          "title": "2 passos",
+          "title": "2 steps",
           "value": "2"
         },
         {
-          "title": "3 passos",
+          "title": "3 steps",
           "value": "3"
         },
         {
-          "title": "5 passos",
+          "title": "5 steps",
           "value": "5"
         }
       ]
     },
     {
       "name": "announceTrack",
-      "label": "Mostrar a faixa ao pular",
-      "title": "Próxima/Anterior",
-      "description": "Depois de pular, mostra o nome da nova faixa.",
+      "label": "Announce track when skipping",
+      "title": "Next/Previous",
+      "description": "After skipping, show the new track's name.",
       "type": "checkbox",
       "required": false,
       "default": true
@@ -52,95 +52,95 @@
   "commands": [
     {
       "name": "play-pause",
-      "title": "Tocar/Pausar",
+      "title": "Play/Pause",
       "subtitle": "Deezer",
-      "description": "Alterna entre tocar e pausar.",
+      "description": "Toggle between playing and paused.",
       "mode": "no-view"
     },
     {
       "name": "play",
-      "title": "Tocar",
+      "title": "Play",
       "subtitle": "Deezer",
-      "description": "Retoma a reprodução (abre o Deezer se estiver fechado).",
+      "description": "Resume playback (opens Deezer if it's not running).",
       "mode": "no-view"
     },
     {
       "name": "pause",
-      "title": "Pausar",
+      "title": "Pause",
       "subtitle": "Deezer",
-      "description": "Pausa a reprodução.",
+      "description": "Pause playback.",
       "mode": "no-view"
     },
     {
       "name": "next-track",
-      "title": "Próxima Faixa",
+      "title": "Next Track",
       "subtitle": "Deezer",
-      "description": "Pula para a próxima faixa.",
+      "description": "Skip to the next track.",
       "mode": "no-view"
     },
     {
       "name": "previous-track",
-      "title": "Faixa Anterior",
+      "title": "Previous Track",
       "subtitle": "Deezer",
-      "description": "Volta para a faixa anterior.",
+      "description": "Go back to the previous track.",
       "mode": "no-view"
     },
     {
       "name": "volume-up",
-      "title": "Aumentar Volume",
+      "title": "Volume Up",
       "subtitle": "Deezer",
-      "description": "Aumenta o volume do Deezer.",
+      "description": "Raise Deezer's volume.",
       "mode": "no-view"
     },
     {
       "name": "volume-down",
-      "title": "Diminuir Volume",
+      "title": "Volume Down",
       "subtitle": "Deezer",
-      "description": "Diminui o volume do Deezer.",
+      "description": "Lower Deezer's volume.",
       "mode": "no-view"
     },
     {
       "name": "toggle-shuffle",
-      "title": "Alternar Aleatório",
+      "title": "Toggle Shuffle",
       "subtitle": "Deezer",
-      "description": "Liga ou desliga o modo aleatório.",
+      "description": "Turn shuffle on or off.",
       "mode": "no-view"
     },
     {
       "name": "cycle-repeat",
-      "title": "Alternar Repetição",
+      "title": "Cycle Repeat",
       "subtitle": "Deezer",
-      "description": "Alterna entre desligado, repetir todas e repetir uma.",
+      "description": "Cycle repeat between off, all and one.",
       "mode": "no-view"
     },
     {
       "name": "current-track",
-      "title": "Faixa Atual",
+      "title": "Current Track",
       "subtitle": "Deezer",
-      "description": "Mostra o que está tocando.",
+      "description": "Show what's playing.",
       "mode": "no-view"
     },
     {
       "name": "menu-bar-player",
-      "title": "Player na Barra de Menus",
+      "title": "Menu Bar Player",
       "subtitle": "Deezer",
-      "description": "Mostra a faixa atual e os controles na barra de menus.",
+      "description": "Show the current track and playback controls in the menu bar.",
       "mode": "menu-bar",
       "interval": "10s",
       "preferences": [
         {
           "name": "showTitle",
-          "label": "Mostrar o nome da faixa na barra",
-          "title": "Título",
-          "description": "Se desligado, mostra só o ícone.",
+          "label": "Show track name in the menu bar",
+          "title": "Title",
+          "description": "When off, only the icon is shown.",
           "type": "checkbox",
           "required": false,
           "default": true
         },
         {
           "name": "maxTitleLength",
-          "title": "Tamanho máximo do título",
-          "description": "Número de caracteres antes de cortar com reticências.",
+          "title": "Maximum Title Length",
+          "description": "Number of characters before truncating with an ellipsis.",
           "type": "textfield",
           "required": false,
           "default": "30"
@@ -149,9 +149,9 @@
     },
     {
       "name": "diagnose",
-      "title": "Diagnóstico do Deezer",
+      "title": "Deezer Diagnostics",
       "subtitle": "Deezer",
-      "description": "Mostra o que a extensão enxerga no menu do Deezer, para depurar problemas.",
+      "description": "Show what the extension sees in Deezer's menu, to troubleshoot problems.",
       "mode": "view"
     }
   ],
