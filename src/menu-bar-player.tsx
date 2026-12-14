@@ -57,8 +57,8 @@ export default function MenuBarPlayer() {
     } catch (failure) {
       await showFailure(failure);
     }
-    // O menu do Deezer leva até ~3 s para mostrar que tocou/pausou; a faixa nova
-    // aparece no título da janela mais rápido.
+    // Deezer's menu takes up to ~3 s to show that playback started or stopped;
+    // a new track shows up in the window title sooner.
     await sleep(action === "playpause" ? 2_500 : isPlayer ? 1_500 : 300);
     await refresh();
   };
