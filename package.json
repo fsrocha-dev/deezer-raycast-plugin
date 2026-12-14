@@ -1,0 +1,172 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "deezer-controls",
+  "title": "Deezer Controls",
+  "description": "Controle o app Deezer do Mac: tocar/pausar, próxima e anterior, volume, aleatório, repetir e o que está tocando.",
+  "icon": "icon.png",
+  "author": "frankrocha",
+  "categories": [
+    "Media"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "preferences": [
+    {
+      "name": "volumeSteps",
+      "title": "Passos de volume",
+      "description": "Quantas vezes o comando de volume aciona \"Aumentar/Diminuir volume\" do Deezer.",
+      "type": "dropdown",
+      "required": false,
+      "default": "1",
+      "data": [
+        {
+          "title": "1 passo",
+          "value": "1"
+        },
+        {
+          "title": "2 passos",
+          "value": "2"
+        },
+        {
+          "title": "3 passos",
+          "value": "3"
+        },
+        {
+          "title": "5 passos",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "name": "announceTrack",
+      "label": "Mostrar a faixa ao pular",
+      "title": "Próxima/Anterior",
+      "description": "Depois de pular, mostra o nome da nova faixa.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "play-pause",
+      "title": "Tocar/Pausar",
+      "subtitle": "Deezer",
+      "description": "Alterna entre tocar e pausar.",
+      "mode": "no-view"
+    },
+    {
+      "name": "play",
+      "title": "Tocar",
+      "subtitle": "Deezer",
+      "description": "Retoma a reprodução (abre o Deezer se estiver fechado).",
+      "mode": "no-view"
+    },
+    {
+      "name": "pause",
+      "title": "Pausar",
+      "subtitle": "Deezer",
+      "description": "Pausa a reprodução.",
+      "mode": "no-view"
+    },
+    {
+      "name": "next-track",
+      "title": "Próxima Faixa",
+      "subtitle": "Deezer",
+      "description": "Pula para a próxima faixa.",
+      "mode": "no-view"
+    },
+    {
+      "name": "previous-track",
+      "title": "Faixa Anterior",
+      "subtitle": "Deezer",
+      "description": "Volta para a faixa anterior.",
+      "mode": "no-view"
+    },
+    {
+      "name": "volume-up",
+      "title": "Aumentar Volume",
+      "subtitle": "Deezer",
+      "description": "Aumenta o volume do Deezer.",
+      "mode": "no-view"
+    },
+    {
+      "name": "volume-down",
+      "title": "Diminuir Volume",
+      "subtitle": "Deezer",
+      "description": "Diminui o volume do Deezer.",
+      "mode": "no-view"
+    },
+    {
+      "name": "toggle-shuffle",
+      "title": "Alternar Aleatório",
+      "subtitle": "Deezer",
+      "description": "Liga ou desliga o modo aleatório.",
+      "mode": "no-view"
+    },
+    {
+      "name": "cycle-repeat",
+      "title": "Alternar Repetição",
+      "subtitle": "Deezer",
+      "description": "Alterna entre desligado, repetir todas e repetir uma.",
+      "mode": "no-view"
+    },
+    {
+      "name": "current-track",
+      "title": "Faixa Atual",
+      "subtitle": "Deezer",
+      "description": "Mostra o que está tocando.",
+      "mode": "no-view"
+    },
+    {
+      "name": "menu-bar-player",
+      "title": "Player na Barra de Menus",
+      "subtitle": "Deezer",
+      "description": "Mostra a faixa atual e os controles na barra de menus.",
+      "mode": "menu-bar",
+      "interval": "10s",
+      "preferences": [
+        {
+          "name": "showTitle",
+          "label": "Mostrar o nome da faixa na barra",
+          "title": "Título",
+          "description": "Se desligado, mostra só o ícone.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "maxTitleLength",
+          "title": "Tamanho máximo do título",
+          "description": "Número de caracteres antes de cortar com reticências.",
+          "type": "textfield",
+          "required": false,
+          "default": "30"
+        }
+      ]
+    },
+    {
+      "name": "diagnose",
+      "title": "Diagnóstico do Deezer",
+      "subtitle": "Deezer",
+      "description": "Mostra o que a extensão enxerga no menu do Deezer, para depurar problemas.",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "build:helper": "swiftc -O -target arm64-apple-macos13 -o assets/deezer-ctl helper/deezer-ctl.swift",
+    "dev": "ray develop",
+    "typecheck": "tsc --noEmit"
+  }
+}
