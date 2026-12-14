@@ -255,17 +255,17 @@ export type DeezerErrorCode =
   | "UNKNOWN";
 
 const ERROR_MESSAGES: Record<DeezerErrorCode, string> = {
-  NOT_RUNNING: "O Deezer não está aberto",
-  NO_ACCESSIBILITY: "Ative o Tinycast em Ajustes › Privacidade e Segurança › Acessibilidade",
-  NO_AUTOMATION: "Permita o Tinycast controlar o System Events em Ajustes › Privacidade e Segurança › Automação",
-  MENU_NOT_FOUND: "Não achei o menu Reproduzir do Deezer (o app mudou?)",
-  HELPER_MISSING: "Utilitário deezer-ctl não encontrado (reinstale a extensão)",
-  COMMAND_FAILED: "O Deezer não respondeu ao comando, tente de novo",
-  PORT_BUSY: "Outro programa está usando a porta 9229, feche-o e tente de novo",
-  DEBUGGER_FAILED: "O Deezer não ligou o modo de controle, tente de novo",
-  DISABLED: "Ação indisponível agora no Deezer",
-  TIMEOUT: "O Deezer demorou demais para responder",
-  UNKNOWN: "Não consegui falar com o Deezer",
+  NOT_RUNNING: "Deezer is not running",
+  NO_ACCESSIBILITY: "Enable Tinycast in System Settings › Privacy & Security › Accessibility",
+  NO_AUTOMATION: "Allow Tinycast to control System Events in System Settings › Privacy & Security › Automation",
+  MENU_NOT_FOUND: "Couldn't find Deezer's Play menu (did the app change?)",
+  HELPER_MISSING: "deezer-ctl helper not found (reinstall the extension)",
+  COMMAND_FAILED: "Deezer didn't respond to the command, try again",
+  PORT_BUSY: "Another program is using port 9229, close it and try again",
+  DEBUGGER_FAILED: "Deezer didn't turn on control mode, try again",
+  DISABLED: "Action unavailable in Deezer right now",
+  TIMEOUT: "Deezer took too long to respond",
+  UNKNOWN: "Couldn't talk to Deezer",
 };
 
 /** Códigos de saída do helper/deezer-ctl.swift. */
@@ -354,7 +354,7 @@ export function runPlayer(action: PlayerAction): Promise<void> {
       }
       const exitCode = Number((error as { code?: unknown }).code);
       const code = CTL_EXIT_CODES[exitCode] ?? ((error as { killed?: boolean }).killed ? "TIMEOUT" : "UNKNOWN");
-      reject(new DeezerError(code, `${String(stdout ?? "").trim()} (saída ${exitCode})`));
+      reject(new DeezerError(code, `${String(stdout ?? "").trim()} (exit ${exitCode})`));
     });
   });
 }
@@ -416,9 +416,9 @@ export function formatTrack(track: Track | undefined): string | undefined {
 }
 
 export const REPEAT_LABELS: Record<RepeatMode, string> = {
-  off: "desligado",
-  all: "todas",
-  one: "uma",
+  off: "Off",
+  all: "All",
+  one: "One",
 };
 
 export function openDeezer(): Promise<void> {
