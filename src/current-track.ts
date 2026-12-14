@@ -7,9 +7,9 @@ export default async function Command() {
     const status = await getStatus();
     const track = formatTrack(status.track);
     if (!status.enabled) {
-      await showHUD("Faça login no Deezer");
+      await showHUD("Log in to Deezer");
     } else if (!track) {
-      await showHUD("Nada carregado no Deezer");
+      await showHUD("Nothing loaded in Deezer");
     } else {
       await showHUD(`${status.playing ? "▶︎" : "⏸"}  ${track}`);
     }
