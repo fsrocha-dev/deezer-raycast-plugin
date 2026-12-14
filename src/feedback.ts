@@ -27,7 +27,7 @@ export async function showFailure(error: unknown, options: { openIfClosed?: bool
   const failure = toDeezerError(error);
   if (failure.code === "NOT_RUNNING" && options.openIfClosed) {
     await openDeezer();
-    await showHUD("Abrindo o Deezer…");
+    await showHUD("Opening Deezer…");
     return;
   }
   await openSettingsFor(failure);
@@ -57,11 +57,11 @@ export async function setPlayback(mode: "toggle" | "play" | "pause") {
     const status = await getStatus();
     const willPlay = mode === "toggle" ? !status.playing : mode === "play";
     if (willPlay === status.playing) {
-      await showHUD(status.playing ? "▶︎  Já está tocando" : "⏸  Já está pausado");
+      await showHUD(status.playing ? "▶︎  Already playing" : "⏸  Already paused");
       return;
     }
     await runPlayer("playpause");
-    await showHUD(willPlay ? "▶︎  Tocando" : "⏸  Pausado");
+    await showHUD(willPlay ? "▶︎  Playing" : "⏸  Paused");
   } catch (error) {
     await showFailure(error, { openIfClosed: mode !== "pause" });
   }
@@ -70,7 +70,7 @@ export async function setPlayback(mode: "toggle" | "play" | "pause") {
 /** Próxima/Anterior: pula e mostra a nova faixa assim que o título da janela mudar. */
 export async function skip(action: "next" | "previous") {
   const icon = action === "next" ? "⏭" : "⏮";
-  const fallback = action === "next" ? "Próxima faixa" : "Faixa anterior";
+  const fallback = action === "next" ? "Next track" : "Previous track";
   try {
     const before = formatTrack((await getStatus()).track);
     await runPlayer(action);
@@ -95,7 +95,7 @@ export async function skip(action: "next" | "previous") {
 
 export function describeRepeat(fields: Record<string, string>): string {
   const mode = ({ "1": "off", "2": "all", "3": "one" } as Record<string, RepeatMode>)[fields.repeat];
-  return `🔁  Repetir: ${mode ? REPEAT_LABELS[mode] : "?"}`;
+  return `🔁  Repeat: ${mode ? REPEAT_LABELS[mode] : "?"}`;
 }
 
 export function volumeSteps(): number {
